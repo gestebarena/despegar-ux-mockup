@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Despegar — Mejoras de Engagement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ─────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">
+        <svg viewBox="0 0 140 36" fill="none" xmlns="http://www.w3.org/2000/svg" height="32">
+          <text x="0" y="28" font-family="Inter" font-weight="800" font-size="28" fill="#fff">despegar</text>
+        </svg>
+      </div>
+      <nav class="nav">
+        <a href="#">Vuelos</a>
+        <a href="#">Hoteles</a>
+        <a href="#">Paquetes</a>
+        <a href="#">Autos</a>
+        <a href="#">Actividades</a>
+      </nav>
+      <div class="header-actions">
+        <span class="pasaporte-badge">🌟 Pasaporte</span>
+        <a href="#" class="btn-login">Iniciar sesión</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── FIX #1 CALLOUT ─────────────────────────────────────── -->
+  <div class="improvement-banner">
+    <span class="imp-badge">Mejora #1</span>
+    La personalización rota <code>{destination}</code> fue reemplazada por un headline genérico pero atractivo. Usuarios con sesión activa verán su último destino buscado.
+  </div>
+
+  <!-- ── HERO / SEARCH ──────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container hero-inner">
+
+      <!-- FIX #1: Smart headline fallback -->
+      <div class="hero-text">
+        <h1>¿A dónde querés ir?</h1>
+        <p class="hero-sub">Buscá entre millones de vuelos, hoteles y paquetes</p>
+      </div>
+
+      <!-- FIX #2: Search is THE dominant CTA -->
+      <div class="search-card">
+        <!-- FIX #2: Packages pre-selected (highest margin) -->
+        <div class="search-tabs">
+          <button class="tab" onclick="setTab(this,'vuelos')">✈ Vuelos</button>
+          <button class="tab active" onclick="setTab(this,'paquetes')">📦 Paquetes</button>
+          <button class="tab" onclick="setTab(this,'hoteles')">🏨 Hoteles</button>
+          <button class="tab" onclick="setTab(this,'autos')">🚗 Autos</button>
+        </div>
+
+        <div class="search-improvement-note">
+          <span class="imp-badge">Mejora #2</span>
+          "Paquetes" pre-seleccionado (mayor margen). Búsqueda es el único foco above-the-fold.
+        </div>
+
+        <form class="search-form" onsubmit="return false">
+          <div class="form-row">
+            <div class="field">
+              <label>Origen</label>
+              <input type="text" placeholder="Buenos Aires (EZE)" />
+            </div>
+            <div class="swap-btn" onclick="swapFields()">⇄</div>
+            <div class="field">
+              <label>Destino</label>
+              <input type="text" placeholder="¿A dónde vas?" />
+            </div>
+            <div class="field field-sm">
+              <label>Ida</label>
+              <input type="date" />
+            </div>
+            <div class="field field-sm">
+              <label>Vuelta</label>
+              <input type="date" />
+            </div>
+            <div class="field field-sm">
+              <label>Pasajeros</label>
+              <select><option>1 adulto</option><option>2 adultos</option><option>2 + niños</option></select>
+            </div>
+            <button class="btn-search">Buscar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DEALS + SOCIAL PROOF (Fix #3) ─────────────────────── -->
+  <section class="deals-section container">
+    <div class="section-header">
+      <h2>Ofertas destacadas</h2>
+      <a href="#" class="see-all">Ver todas →</a>
+    </div>
+
+    <div class="improvement-banner inline">
+      <span class="imp-badge">Mejora #3</span>
+      Señales de demanda en tiempo real + escasez de asientos generan urgencia y elevan la tasa de conversión.
+    </div>
+
+    <div class="deals-grid">
+
+      <div class="deal-card hot">
+        <div class="deal-badge-urgency">🔥 Últimos 3 asientos</div>
+        <div class="deal-route">Buenos Aires → Miami</div>
+        <div class="deal-dates">26 May – 2 Jun</div>
+        <!-- FIX #3: real-time social proof -->
+        <div class="social-proof">👁 47 personas mirando ahora</div>
+        <div class="deal-price">
+          <span class="from">desde</span>
+          <span class="amount">$1.000.976</span>
+          <span class="pp">por persona</span>
+        </div>
+        <button class="btn-deal" onclick="trackClick('miami')">Ver oferta</button>
+      </div>
+
+      <div class="deal-card">
+        <div class="deal-badge">Precio bajo</div>
+        <div class="deal-route">Buenos Aires → Nueva York</div>
+        <div class="deal-dates">10 Jun – 20 Jun</div>
+        <div class="social-proof">👁 23 personas mirando ahora</div>
+        <div class="deal-price">
+          <span class="from">desde</span>
+          <span class="amount">$306.329</span>
+          <span class="pp">por persona</span>
+        </div>
+        <button class="btn-deal">Ver oferta</button>
+      </div>
+
+      <div class="deal-card">
+        <div class="deal-badge-urgency">⏰ Precio válido 2 hs</div>
+        <div class="deal-route">Buenos Aires → Cancún</div>
+        <div class="deal-dates">15 Jul – 22 Jul</div>
+        <div class="social-proof">👁 61 personas mirando ahora</div>
+        <div class="deal-price">
+          <span class="from">desde</span>
+          <span class="amount">$501.906</span>
+          <span class="pp">por persona</span>
+        </div>
+        <button class="btn-deal">Ver oferta</button>
+      </div>
+
+      <div class="deal-card">
+        <div class="deal-badge">Nuevo destino</div>
+        <div class="deal-route">Buenos Aires → Lisboa</div>
+        <div class="deal-dates">3 Ago – 13 Ago</div>
+        <div class="social-proof">👁 18 personas mirando ahora</div>
+        <div class="deal-price">
+          <span class="from">desde</span>
+          <span class="amount">$890.000</span>
+          <span class="pp">por persona</span>
+        </div>
+        <button class="btn-deal">Ver oferta</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── TRUST SIGNALS (Fix #4) ────────────────────────────── -->
+  <section class="trust-section">
+    <div class="container">
+      <div class="improvement-banner inline">
+        <span class="imp-badge">Mejora #4</span>
+        Premio 2016 eliminado. Reemplazado por NPS actual y volumen de reviews verificadas.
+      </div>
+      <div class="trust-grid">
+        <div class="trust-item">
+          <div class="trust-icon">⭐</div>
+          <div class="trust-value">4.6 / 5</div>
+          <div class="trust-label">+280.000 opiniones verificadas en 2025</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">🛡</div>
+          <div class="trust-value">NPS 62</div>
+          <div class="trust-label">Satisfacción de clientes Q1 2026</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">💳</div>
+          <div class="trust-value">Hasta 18 cuotas</div>
+          <div class="trust-label">sin interés con bancos seleccionados</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">↩</div>
+          <div class="trust-value">10 días</div>
+          <div class="trust-label">derecho a arrepentimiento garantizado</div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">📋</div>
+          <div class="trust-value">IATA</div>
+          <div class="trust-label">Certificación internacional vigente</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── EMAIL CAPTURE (Fix #5) ────────────────────────────── -->
+  <section class="email-section">
+    <div class="container email-inner">
+      <div class="email-copy">
+        <h2>Suscribite y viajá con $5.000 OFF</h2>
+        <p>Un descuento en tu primera compra + alertas de precios personalizadas para tus destinos favoritos.</p>
+        <div class="improvement-banner inline dark">
+          <span class="imp-badge">Mejora #5</span>
+          Incentivo inmediato ($5.000 OFF) + un solo campo + CTA claro. Posicionado junto a las ofertas, no al fondo.
+        </div>
+      </div>
+      <form class="email-form" onsubmit="handleSubscribe(event)">
+        <div class="email-row">
+          <input type="email" id="emailInput" placeholder="tu@email.com" required />
+          <button type="submit" class="btn-subscribe">Quiero mi descuento →</button>
+        </div>
+        <p class="email-disclaimer">Sin spam. Podés darte de baja en cualquier momento.</p>
+        <div id="emailSuccess" class="email-success" style="display:none">
+          ✅ ¡Listo! Tu código de $5.000 OFF llega en minutos.
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── APP PROMO ──────────────────────────────────────────── -->
+  <section class="app-section container">
+    <div class="app-inner">
+      <div class="app-copy">
+        <h3>Llevá Despegar en tu bolsillo</h3>
+        <p>Gestioná tu viaje, recibí alertas de vuelo y acumulá puntos Pasaporte desde la app.</p>
+        <div class="app-badges">
+          <a href="#" class="store-badge">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play" height="40" />
+          </a>
+          <a href="#" class="store-badge">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="App Store" height="40" />
+          </a>
+        </div>
+      </div>
+      <div class="app-phone">📱</div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">despegar</div>
+        <p>Legajo 10680 — Ministerio de Turismo</p>
+        <p>© 2026 Despegar.com. Todos los derechos reservados.</p>
+      </div>
+      <div class="footer-links">
+        <div><strong>Empresa</strong><a href="#">Quiénes somos</a><a href="#">Prensa</a><a href="#">Empleos</a></div>
+        <div><strong>Ayuda</strong><a href="#">Centro de ayuda</a><a href="#">Mis reservas</a><a href="#">Contacto</a></div>
+        <div><strong>Legal</strong><a href="#">Términos y condiciones</a><a href="#">Privacidad</a><a href="#">Cookies</a></div>
+      </div>
+    </div>
+    <div class="feedback-bar">
+      <span>Este es un prototipo de mejoras UX desarrollado como ejemplo de análisis de engagement. No es el sitio oficial de Despegar.</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
