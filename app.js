@@ -106,34 +106,35 @@ document.addEventListener('change', e => {
   }
 });
 
-// ── Date helpers ───────────────────────────────────────────
-function fmt(dateStr) {
-  // returns YYYY-MM-DD unchanged (Despegar format)
-  return dateStr;
-}
-
 // ── URL builders ───────────────────────────────────────────
-function buildVuelosUrl(origin, dest, dep, ret, adults, children, tripType) {
-  const base = 'https://www.despegar.com.ar/vuelos';
-  const pax = adults + (children > 0 ? `-${children}` : '');
-  const paxStr = `${adults}-adultos` + (children > 0 ? `-${children}-menores` : '');
+// Confirmed format (source: despegar.com.ar affiliate docs):
+// /shop/flights/results/{roundtrip|oneway}/{from}/{to}/{dep}/{ret}/{adults}/{children}/{infants}
+// All IATA codes must be lowercase.
 
+function buildVuelosUrl(origin, dest, dep, ret, adults, children, tripType) {
+  const base  = 'https://www.despegar.com.ar/shop/flights/results';
+  const from  = origin.toLowerCase();
+  const to    = dest.toLowerCase();
+  const inf   = 0;
   if (tripType === 'ida') {
-    return `${base}/ida/${origin}/${dest}/${dep}/${paxStr}/`;
+    return `${base}/oneway/${from}/${to}/${dep}/${adults}/${children}/${inf}`;
   }
-  return `${base}/ida-y-vuelta/${origin}/${dest}/${dep}/${ret}/${paxStr}/`;
+  return `${base}/roundtrip/${from}/${to}/${dep}/${ret}/${adults}/${children}/${inf}`;
 }
 
 function buildPaquetesUrl(origin, dest, dep, ret, adults, rooms) {
-  return `https://www.despegar.com.ar/paquetes/${origin}/${dest}/${dep}/${ret}/${adults}-adultos-${rooms}-habitaciones/`;
+  const base = 'https://www.despegar.com.ar/shop/packages/results';
+  return `${base}/${origin.toLowerCase()}/${dest.toLowerCase()}/${dep}/${ret}/${adults}/0/0/${rooms}`;
 }
 
 function buildHotelesUrl(dest, checkIn, checkOut, rooms, guests) {
-  return `https://www.despegar.com.ar/hoteles/${dest}/${checkIn}/${checkOut}/${rooms}-habitaciones-${guests}-adultos/`;
+  const base = 'https://www.despegar.com.ar/shop/hotels/results';
+  return `${base}/${dest.toLowerCase()}/${checkIn}/${checkOut}/${rooms}/${guests}/0`;
 }
 
 function buildAutosUrl(city, from, to) {
-  return `https://www.despegar.com.ar/alquiler-autos/${city}/${from}/${to}/`;
+  const base = 'https://www.despegar.com.ar/shop/cars/results';
+  return `${base}/${city.toLowerCase()}/${from}/${to}`;
 }
 
 // ── Show URL preview ───────────────────────────────────────
