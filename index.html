@@ -53,43 +53,175 @@
       <div class="search-card">
         <!-- FIX #2: Packages pre-selected (highest margin) -->
         <div class="search-tabs">
-          <button class="tab" onclick="setTab(this,'vuelos')">✈ Vuelos</button>
-          <button class="tab active" onclick="setTab(this,'paquetes')">📦 Paquetes</button>
-          <button class="tab" onclick="setTab(this,'hoteles')">🏨 Hoteles</button>
-          <button class="tab" onclick="setTab(this,'autos')">🚗 Autos</button>
+          <button class="tab" data-tab="vuelos"    onclick="setTab('vuelos')">✈ Vuelos</button>
+          <button class="tab active" data-tab="paquetes" onclick="setTab('paquetes')">📦 Paquetes</button>
+          <button class="tab" data-tab="hoteles"   onclick="setTab('hoteles')">🏨 Hoteles</button>
+          <button class="tab" data-tab="autos"     onclick="setTab('autos')">🚗 Autos</button>
         </div>
 
         <div class="search-improvement-note">
           <span class="imp-badge">Mejora #2</span>
-          "Paquetes" pre-seleccionado (mayor margen). Búsqueda es el único foco above-the-fold.
+          "Paquetes" pre-seleccionado (mayor margen). Cada producto muestra su formulario específico. Vuelos genera la URL real de Despegar.
         </div>
 
-        <form class="search-form" onsubmit="return false">
+        <!-- VUELOS ─────────────────────────────────────────── -->
+        <form id="form-vuelos" class="search-form" style="display:none" onsubmit="searchVuelos(event)">
+          <div class="trip-type-row">
+            <label class="radio-opt">
+              <input type="radio" name="triptype" value="ida-y-vuelta" checked /> Ida y vuelta
+            </label>
+            <label class="radio-opt">
+              <input type="radio" name="triptype" value="ida" /> Solo ida
+            </label>
+          </div>
           <div class="form-row">
-            <div class="field">
+            <div class="field field-city">
               <label>Origen</label>
-              <input type="text" placeholder="Buenos Aires (EZE)" />
+              <input id="v-origin" type="text" placeholder="Buenos Aires" autocomplete="off" oninput="suggest(this,'v-origin-list')" />
+              <ul class="autocomplete-list" id="v-origin-list"></ul>
             </div>
-            <div class="swap-btn" onclick="swapFields()">⇄</div>
-            <div class="field">
+            <div class="swap-btn" onclick="swapCities('v-origin','v-dest')">⇄</div>
+            <div class="field field-city">
               <label>Destino</label>
-              <input type="text" placeholder="¿A dónde vas?" />
+              <input id="v-dest" type="text" placeholder="¿A dónde vas?" autocomplete="off" oninput="suggest(this,'v-dest-list')" />
+              <ul class="autocomplete-list" id="v-dest-list"></ul>
             </div>
             <div class="field field-sm">
               <label>Ida</label>
-              <input type="date" />
+              <input id="v-dep" type="date" required />
             </div>
-            <div class="field field-sm">
+            <div class="field field-sm" id="v-ret-wrap">
               <label>Vuelta</label>
-              <input type="date" />
+              <input id="v-ret" type="date" />
+            </div>
+            <div class="field field-xs">
+              <label>Adultos</label>
+              <select id="v-adults">
+                <option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option>
+              </select>
+            </div>
+            <div class="field field-xs">
+              <label>Niños</label>
+              <select id="v-children">
+                <option value="0">0</option><option value="1">1</option>
+                <option value="2">2</option><option value="3">3</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-search">Buscar vuelos →</button>
+          </div>
+          <div id="v-url-preview" class="url-preview" style="display:none"></div>
+        </form>
+
+        <!-- PAQUETES ────────────────────────────────────────── -->
+        <form id="form-paquetes" class="search-form" onsubmit="searchPaquetes(event)">
+          <div class="form-row">
+            <div class="field field-city">
+              <label>Origen</label>
+              <input id="p-origin" type="text" placeholder="Buenos Aires" autocomplete="off" oninput="suggest(this,'p-origin-list')" />
+              <ul class="autocomplete-list" id="p-origin-list"></ul>
+            </div>
+            <div class="swap-btn" onclick="swapCities('p-origin','p-dest')">⇄</div>
+            <div class="field field-city">
+              <label>Destino</label>
+              <input id="p-dest" type="text" placeholder="¿A dónde vas?" autocomplete="off" oninput="suggest(this,'p-dest-list')" />
+              <ul class="autocomplete-list" id="p-dest-list"></ul>
             </div>
             <div class="field field-sm">
-              <label>Pasajeros</label>
-              <select><option>1 adulto</option><option>2 adultos</option><option>2 + niños</option></select>
+              <label>Salida</label>
+              <input id="p-dep" type="date" required />
             </div>
-            <button class="btn-search">Buscar</button>
+            <div class="field field-sm">
+              <label>Regreso</label>
+              <input id="p-ret" type="date" required />
+            </div>
+            <div class="field field-xs">
+              <label>Adultos</label>
+              <select id="p-adults">
+                <option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option>
+              </select>
+            </div>
+            <div class="field field-xs">
+              <label>Habitaciones</label>
+              <select id="p-rooms">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-search">Buscar paquetes →</button>
           </div>
+          <div id="p-url-preview" class="url-preview" style="display:none"></div>
         </form>
+
+        <!-- HOTELES ─────────────────────────────────────────── -->
+        <form id="form-hoteles" class="search-form" style="display:none" onsubmit="searchHoteles(event)">
+          <div class="form-row">
+            <div class="field field-city" style="flex:2">
+              <label>Destino</label>
+              <input id="h-dest" type="text" placeholder="Ciudad o hotel" autocomplete="off" oninput="suggest(this,'h-dest-list')" />
+              <ul class="autocomplete-list" id="h-dest-list"></ul>
+            </div>
+            <div class="field field-sm">
+              <label>Check-in</label>
+              <input id="h-in" type="date" required />
+            </div>
+            <div class="field field-sm">
+              <label>Check-out</label>
+              <input id="h-out" type="date" required />
+            </div>
+            <div class="field field-xs">
+              <label>Habitaciones</label>
+              <select id="h-rooms">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              </select>
+            </div>
+            <div class="field field-xs">
+              <label>Huéspedes</label>
+              <select id="h-guests">
+                <option value="1">1</option><option value="2">2</option>
+                <option value="3">3</option><option value="4">4</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-search">Buscar hoteles →</button>
+          </div>
+          <div id="h-url-preview" class="url-preview" style="display:none"></div>
+        </form>
+
+        <!-- AUTOS ───────────────────────────────────────────── -->
+        <form id="form-autos" class="search-form" style="display:none" onsubmit="searchAutos(event)">
+          <div class="form-row">
+            <div class="field field-city" style="flex:2">
+              <label>Lugar de retiro</label>
+              <input id="a-pickup" type="text" placeholder="Ciudad o aeropuerto" autocomplete="off" oninput="suggest(this,'a-pickup-list')" />
+              <ul class="autocomplete-list" id="a-pickup-list"></ul>
+            </div>
+            <div class="field field-sm">
+              <label>Fecha retiro</label>
+              <input id="a-from" type="date" required />
+            </div>
+            <div class="field field-xs">
+              <label>Hora</label>
+              <select id="a-from-time">
+                <option>10:00</option><option>12:00</option><option>14:00</option>
+                <option>16:00</option><option>18:00</option>
+              </select>
+            </div>
+            <div class="field field-sm">
+              <label>Fecha devolución</label>
+              <input id="a-to" type="date" required />
+            </div>
+            <div class="field field-xs">
+              <label>Hora</label>
+              <select id="a-to-time">
+                <option>10:00</option><option>12:00</option><option>14:00</option>
+                <option>16:00</option><option>18:00</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-search">Buscar autos →</button>
+          </div>
+          <div id="a-url-preview" class="url-preview" style="display:none"></div>
+        </form>
+
       </div>
     </div>
   </section>

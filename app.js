@@ -1,24 +1,242 @@
-// Tab switcher
-function setTab(el, name) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
+// ── IATA city/airport lookup ───────────────────────────────
+const CITIES = [
+  { name: 'Buenos Aires',   iata: 'BUE', country: 'Argentina' },
+  { name: 'Córdoba',        iata: 'COR', country: 'Argentina' },
+  { name: 'Mendoza',        iata: 'MDZ', country: 'Argentina' },
+  { name: 'Bariloche',      iata: 'BRC', country: 'Argentina' },
+  { name: 'Iguazú',         iata: 'IGR', country: 'Argentina' },
+  { name: 'Salta',          iata: 'SLA', country: 'Argentina' },
+  { name: 'Rosario',        iata: 'ROS', country: 'Argentina' },
+  { name: 'Neuquén',        iata: 'NQN', country: 'Argentina' },
+  { name: 'Tucumán',        iata: 'TUC', country: 'Argentina' },
+  { name: 'Mar del Plata',  iata: 'MDQ', country: 'Argentina' },
+  { name: 'Miami',          iata: 'MIA', country: 'EEUU' },
+  { name: 'Nueva York',     iata: 'NYC', country: 'EEUU' },
+  { name: 'Los Ángeles',    iata: 'LAX', country: 'EEUU' },
+  { name: 'Orlando',        iata: 'MCO', country: 'EEUU' },
+  { name: 'Chicago',        iata: 'CHI', country: 'EEUU' },
+  { name: 'Cancún',         iata: 'CUN', country: 'México' },
+  { name: 'Ciudad de México', iata: 'MEX', country: 'México' },
+  { name: 'Punta Cana',     iata: 'PUJ', country: 'R. Dominicana' },
+  { name: 'Bogotá',         iata: 'BOG', country: 'Colombia' },
+  { name: 'Cartagena',      iata: 'CTG', country: 'Colombia' },
+  { name: 'Lima',           iata: 'LIM', country: 'Perú' },
+  { name: 'Cusco',          iata: 'CUZ', country: 'Perú' },
+  { name: 'Santiago',       iata: 'SCL', country: 'Chile' },
+  { name: 'São Paulo',      iata: 'SAO', country: 'Brasil' },
+  { name: 'Río de Janeiro', iata: 'RIO', country: 'Brasil' },
+  { name: 'Florianópolis',  iata: 'FLN', country: 'Brasil' },
+  { name: 'Montevideo',     iata: 'MVD', country: 'Uruguay' },
+  { name: 'Punta del Este', iata: 'PDP', country: 'Uruguay' },
+  { name: 'Madrid',         iata: 'MAD', country: 'España' },
+  { name: 'Barcelona',      iata: 'BCN', country: 'España' },
+  { name: 'Lisboa',         iata: 'LIS', country: 'Portugal' },
+  { name: 'París',          iata: 'PAR', country: 'Francia' },
+  { name: 'Londres',        iata: 'LON', country: 'Reino Unido' },
+  { name: 'Roma',           iata: 'ROM', country: 'Italia' },
+  { name: 'Ámsterdam',      iata: 'AMS', country: 'Países Bajos' },
+  { name: 'Tokio',          iata: 'TYO', country: 'Japón' },
+  { name: 'Dubái',          iata: 'DXB', country: 'Emiratos' },
+  { name: 'Ciudad del Cabo', iata: 'CPT', country: 'Sudáfrica' },
+  { name: 'Bangkok',        iata: 'BKK', country: 'Tailandia' },
+  { name: 'Sydney',         iata: 'SYD', country: 'Australia' },
+];
+
+function findCity(text) {
+  const q = text.trim().toLowerCase();
+  return CITIES.find(c =>
+    c.name.toLowerCase().startsWith(q) ||
+    c.iata.toLowerCase() === q
+  );
 }
 
-// Swap origin/destination
-function swapFields() {
-  const inputs = document.querySelectorAll('.search-form input[type="text"]');
-  if (inputs.length >= 2) {
-    const tmp = inputs[0].value;
-    inputs[0].value = inputs[1].value;
-    inputs[1].value = tmp;
+// ── Autocomplete ───────────────────────────────────────────
+function suggest(input, listId) {
+  const list = document.getElementById(listId);
+  const q = input.value.trim().toLowerCase();
+  list.innerHTML = '';
+  if (q.length < 1) return;
+
+  const matches = CITIES.filter(c =>
+    c.name.toLowerCase().includes(q) || c.iata.toLowerCase().includes(q)
+  ).slice(0, 6);
+
+  matches.forEach(city => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="ac-city">${city.name}</span><span class="ac-meta">${city.iata} · ${city.country}</span>`;
+    li.onclick = () => {
+      input.value = city.name;
+      list.innerHTML = '';
+    };
+    list.appendChild(li);
+  });
+}
+
+// Close autocomplete lists on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.field-city')) {
+    document.querySelectorAll('.autocomplete-list').forEach(l => l.innerHTML = '');
   }
+});
+
+// ── Tab switcher ───────────────────────────────────────────
+const FORMS = ['vuelos', 'paquetes', 'hoteles', 'autos'];
+
+function setTab(name) {
+  FORMS.forEach(t => {
+    document.getElementById('form-' + t).style.display = (t === name) ? 'block' : 'none';
+    document.querySelector(`[data-tab="${t}"]`).classList.toggle('active', t === name);
+  });
+  // hide any stale url previews
+  document.querySelectorAll('.url-preview').forEach(el => el.style.display = 'none');
 }
 
-// Email subscribe
+// ── Swap helper ────────────────────────────────────────────
+function swapCities(idA, idB) {
+  const a = document.getElementById(idA);
+  const b = document.getElementById(idB);
+  [a.value, b.value] = [b.value, a.value];
+}
+
+// ── One-way toggle for flights ─────────────────────────────
+document.addEventListener('change', e => {
+  if (e.target.name === 'triptype') {
+    document.getElementById('v-ret-wrap').style.display =
+      e.target.value === 'ida' ? 'none' : '';
+  }
+});
+
+// ── Date helpers ───────────────────────────────────────────
+function fmt(dateStr) {
+  // returns YYYY-MM-DD unchanged (Despegar format)
+  return dateStr;
+}
+
+// ── URL builders ───────────────────────────────────────────
+function buildVuelosUrl(origin, dest, dep, ret, adults, children, tripType) {
+  const base = 'https://www.despegar.com.ar/vuelos';
+  const pax = adults + (children > 0 ? `-${children}` : '');
+  const paxStr = `${adults}-adultos` + (children > 0 ? `-${children}-menores` : '');
+
+  if (tripType === 'ida') {
+    return `${base}/ida/${origin}/${dest}/${dep}/${paxStr}/`;
+  }
+  return `${base}/ida-y-vuelta/${origin}/${dest}/${dep}/${ret}/${paxStr}/`;
+}
+
+function buildPaquetesUrl(origin, dest, dep, ret, adults, rooms) {
+  return `https://www.despegar.com.ar/paquetes/${origin}/${dest}/${dep}/${ret}/${adults}-adultos-${rooms}-habitaciones/`;
+}
+
+function buildHotelesUrl(dest, checkIn, checkOut, rooms, guests) {
+  return `https://www.despegar.com.ar/hoteles/${dest}/${checkIn}/${checkOut}/${rooms}-habitaciones-${guests}-adultos/`;
+}
+
+function buildAutosUrl(city, from, to) {
+  return `https://www.despegar.com.ar/alquiler-autos/${city}/${from}/${to}/`;
+}
+
+// ── Show URL preview ───────────────────────────────────────
+function showUrlPreview(containerId, url) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = `
+    <span class="url-label">🔗 URL generada:</span>
+    <a href="${url}" target="_blank" class="url-link">${url}</a>
+    <span class="url-hint">(abre en Despegar.com.ar)</span>
+  `;
+  el.style.display = 'flex';
+}
+
+// ── Search handlers ────────────────────────────────────────
+function searchVuelos(e) {
+  e.preventDefault();
+  const originText  = document.getElementById('v-origin').value;
+  const destText    = document.getElementById('v-dest').value;
+  const dep         = document.getElementById('v-dep').value;
+  const ret         = document.getElementById('v-ret').value;
+  const adults      = parseInt(document.getElementById('v-adults').value);
+  const children    = parseInt(document.getElementById('v-children').value);
+  const tripType    = document.querySelector('[name="triptype"]:checked').value;
+
+  const originCity = findCity(originText);
+  const destCity   = findCity(destText);
+
+  if (!originCity) return showError('v-origin', 'Ciudad de origen no reconocida');
+  if (!destCity)   return showError('v-dest', 'Ciudad de destino no reconocida');
+  if (!dep)        return;
+  if (tripType === 'ida-y-vuelta' && !ret) return;
+
+  const url = buildVuelosUrl(
+    originCity.iata, destCity.iata, fmt(dep), fmt(ret),
+    adults, children, tripType
+  );
+  showUrlPreview('v-url-preview', url);
+
+  // Personalise hero headline for returning visit (Fix #1)
+  localStorage.setItem('lastDestination', destCity.name);
+
+  window.open(url, '_blank');
+}
+
+function searchPaquetes(e) {
+  e.preventDefault();
+  const originCity = findCity(document.getElementById('p-origin').value);
+  const destCity   = findCity(document.getElementById('p-dest').value);
+  const dep    = document.getElementById('p-dep').value;
+  const ret    = document.getElementById('p-ret').value;
+  const adults = document.getElementById('p-adults').value;
+  const rooms  = document.getElementById('p-rooms').value;
+
+  if (!originCity || !destCity || !dep || !ret) return;
+
+  const url = buildPaquetesUrl(originCity.iata, destCity.iata, fmt(dep), fmt(ret), adults, rooms);
+  showUrlPreview('p-url-preview', url);
+  window.open(url, '_blank');
+}
+
+function searchHoteles(e) {
+  e.preventDefault();
+  const destCity = findCity(document.getElementById('h-dest').value);
+  const checkIn  = document.getElementById('h-in').value;
+  const checkOut = document.getElementById('h-out').value;
+  const rooms    = document.getElementById('h-rooms').value;
+  const guests   = document.getElementById('h-guests').value;
+
+  if (!destCity || !checkIn || !checkOut) return;
+
+  const url = buildHotelesUrl(destCity.iata, fmt(checkIn), fmt(checkOut), rooms, guests);
+  showUrlPreview('h-url-preview', url);
+  window.open(url, '_blank');
+}
+
+function searchAutos(e) {
+  e.preventDefault();
+  const city  = findCity(document.getElementById('a-pickup').value);
+  const from  = document.getElementById('a-from').value;
+  const to    = document.getElementById('a-to').value;
+
+  if (!city || !from || !to) return;
+
+  const url = buildAutosUrl(city.iata, fmt(from), fmt(to));
+  showUrlPreview('a-url-preview', url);
+  window.open(url, '_blank');
+}
+
+function showError(inputId, msg) {
+  const input = document.getElementById(inputId);
+  input.style.borderColor = '#ef4444';
+  input.placeholder = msg;
+  setTimeout(() => {
+    input.style.borderColor = '';
+    input.placeholder = input.id.includes('origin') ? 'Buenos Aires' : '¿A dónde vas?';
+  }, 2000);
+}
+
+// ── Email subscribe ────────────────────────────────────────
 function handleSubscribe(e) {
   e.preventDefault();
   const success = document.getElementById('emailSuccess');
-  const input = document.getElementById('emailInput');
+  const input   = document.getElementById('emailInput');
   if (input.value) {
     success.style.display = 'block';
     input.disabled = true;
@@ -27,26 +245,24 @@ function handleSubscribe(e) {
   }
 }
 
-// Simulated social proof counter (randomised slight drift)
+// ── Simulated social proof drift ──────────────────────────
 function animateSocialProof() {
   document.querySelectorAll('.social-proof').forEach(el => {
     const match = el.textContent.match(/(\d+)/);
     if (!match) return;
-    const base = parseInt(match[1]);
+    let count = parseInt(match[1]);
     setInterval(() => {
-      const delta = Math.floor(Math.random() * 3) - 1; // -1, 0, or +1
-      const next = Math.max(1, base + delta);
-      el.textContent = `👁 ${next} personas mirando ahora`;
+      count = Math.max(1, count + (Math.floor(Math.random() * 3) - 1));
+      el.textContent = `👁 ${count} personas mirando ahora`;
     }, 4000 + Math.random() * 3000);
   });
 }
 
-// Countdown timer on the time-limited deal
+// ── Countdown on the time-limited deal ───────────────────
 function startCountdown() {
-  const card = document.querySelector('.deal-badge-urgency:last-of-type');
-  let secs = 2 * 3600; // 2 hours
+  let secs = 2 * 3600;
   setInterval(() => {
-    secs--;
+    secs = Math.max(0, secs - 1);
     const h = String(Math.floor(secs / 3600)).padStart(2, '0');
     const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
     const s = String(secs % 60).padStart(2, '0');
@@ -55,20 +271,16 @@ function startCountdown() {
   }, 1000);
 }
 
-// FIX #1 demo: if a "last search" exists in localStorage, personalise the hero headline
+// ── Fix #1: personalise hero headline on return visit ─────
 function personaliseHero() {
   const last = localStorage.getItem('lastDestination');
   const h1 = document.querySelector('.hero-text h1');
   if (last && h1) {
     h1.textContent = `¿Seguís pensando en ${last}?`;
   }
-  // Store a demo destination on search
-  document.querySelector('.btn-search').addEventListener('click', () => {
-    const dest = document.querySelectorAll('.field input[type="text"]')[1].value;
-    if (dest) localStorage.setItem('lastDestination', dest);
-  });
 }
 
+// ── Init ──────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   animateSocialProof();
   startCountdown();
